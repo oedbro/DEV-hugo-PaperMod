@@ -33,6 +33,11 @@
 {{- $pages = site.RegularPages }}
 {{- end }}
 
+{{- $showArchiveMonths := true }}
+{{- if isset site.Params "showarchivemonths" }}
+{{- $showArchiveMonths = site.Params.ShowArchiveMonths }}
+{{- end }}
+
 {{- range $pages.GroupByPublishDate "2006" }}
 {{- if ne .Key "0001" }}
 <div class="archive-year">
@@ -43,7 +48,12 @@
     </a>
     <sup class="archive-count">&nbsp;{{ len .Pages }}</sup>
   </h2>
-  {{- range .Pages.GroupByDate "January" }}
+  {{- $groups := slice . }}
+  {{- if $showArchiveMonths }}
+  {{- $groups = .Pages.GroupByDate "January" }}
+  {{- end }}
+  {{- range $groups }}
+  {{- if $showArchiveMonths }}
   <div class="archive-month">
     <h3 class="archive-month-header" id="{{ $year }}-{{ .Key }}">
       <a class="archive-header-link" href="#{{ $year }}-{{ .Key }}">
@@ -51,6 +61,7 @@
       </a>
       <sup class="archive-count">&nbsp;{{ len .Pages }}</sup>
     </h3>
+  {{- end }}
     <div class="archive-posts">
       {{- range .Pages }}
       {{- if eq .Kind "page" }}
@@ -74,7 +85,9 @@
       {{- end }}
       {{- end }}
     </div>
+  {{- if $showArchiveMonths }}
   </div>
+  {{- end }}
   {{- end }}
 </div>
 {{- end }}
